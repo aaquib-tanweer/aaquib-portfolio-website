@@ -3,7 +3,83 @@
   "headline": "Full Stack Dev",
   "skills": "TypeScript · Node.js · HTTP · TCP/IP\nBackend Engineering · Systems Exploration · Linux",
   "education": "MCA · Mangalayatan University · 2026–2028 (Pursuing)\nSpecialisation: Cloud Computing\n\nBCA · Maulana Mazharul Haque Arabic and Persian University\nPassed out 2024 · CGPA: 8.0\n\nSenior Secondary · Paramount Academy, Muzaffarpur\nPassed out 2021\n\nSecondary · Paramount Academy, Muzaffarpur\nPassed out 2019",
-  "projects": [],
+  "projects": [
+    {
+      "title": "Yommi Detergent Factory",
+      "category": "Chemical Manufacturing · B2B",
+      "role": "Online Presence & Client Reachout",
+      "displayUrl": "yommifactory.com",
+      "url": "https://www.yommifactory.com",
+      "image": "assets/previews/yommi-factory.png",
+      "preview": "Corporate website and client reachout platform built for a Saudi Arabia-based Chlor-Alkali manufacturer specializing in high-purity 12% Sodium Hypochlorite, Caustic Soda, and industrial sanitization solutions.",
+      "highlights": [
+        "Product specifications covering NaOCl 12% purity, 30L–1000L HDPE & IBC packaging, and 6 industrial application sectors.",
+        "Bilingual English and Arabic (العربية) experience with an interactive 3-view facility gallery.",
+        "Dedicated Request Quote and pre-filled email reachout flow to convert industrial B2B inquiries."
+      ],
+      "tags": "Bilingual EN/AR · Product Specs · Quote Reachout · Responsive Web"
+    },
+    {
+      "title": "AdzEnvision",
+      "category": "Digital Marketing Agency",
+      "role": "Agency Website Build",
+      "displayUrl": "adz-envision-website-dd19.vercel.app",
+      "url": "https://adz-envision-website-dd19.vercel.app",
+      "image": "assets/previews/adz-envision.png",
+      "preview": "Brand and service showcase website built for AdzEnvision, presenting full-funnel digital marketing capabilities across SEO, paid media, social community, creative content, and email retention.",
+      "highlights": [
+        "Dedicated service architecture spanning SEO, PPC, Social Media, Content Creation, and Email Marketing.",
+        "Clear 4-step campaign delivery roadmap paired with an interactive FAQ accordion.",
+        "Built-in Free Strategy intake form that prepares tailored client outreach requests."
+      ],
+      "tags": "Agency Website · Service Pages · Strategy Intake · Responsive UI"
+    },
+    {
+      "title": "Sun4kTV",
+      "category": "US TV Service Provider",
+      "role": "Streaming Storefront & Portal",
+      "displayUrl": "streamsun4ktv.com",
+      "url": "https://www.streamsun4ktv.com",
+      "image": "assets/previews/sun4ktv-stream.png",
+      "preview": "Customer-facing web platform for a US-based IPTV streaming provider offering 12,000+ live channels and VOD movies/series in HD & 4K with 7-day EPG catch-up and non-contractual subscription plans.",
+      "highlights": [
+        "Interactive IPTV Smarters player preview, channel categories, and multi-device setup guides.",
+        "Clear pricing and comparison across Monthly, Yearly, and Lifetime USD subscription tiers.",
+        "US-backed support presentation (San Antonio, TX) with uptime and refund policy transparency."
+      ],
+      "tags": "Streaming Platform · Plan Comparison · Multi-Device Setup · US Support"
+    },
+    {
+      "title": "EnvisionEdge Tech",
+      "category": "Web Development Agency",
+      "role": "Agency Showcase & Engineering",
+      "displayUrl": "envisionedgetech.com",
+      "url": "https://www.envisionedgetech.com",
+      "image": "assets/previews/envisionedge-tech.png",
+      "preview": "Official agency website for EnvisionEdge Tech, a web design and software engineering studio delivering websites, full-stack web applications, cloud systems, and long-term product care.",
+      "highlights": [
+        "Interactive TSX source-to-preview build workflow panel featured directly in the hero.",
+        "Structured capabilities index, selected systems showcase, and 5-stage engineering process.",
+        "Project scoping intake form capturing build type, company context, and project goals."
+      ],
+      "tags": "Web Dev Agency · Interactive Hero · Systems Showcase · Project Intake"
+    },
+    {
+      "title": "Sun4kTV CRM",
+      "category": "Internal CRM Software",
+      "role": "CRM Workspace Application",
+      "displayUrl": "crm.sun4ktv.com",
+      "url": "https://crm.sun4ktv.com",
+      "image": "assets/previews/sun4ktv-crm.png",
+      "preview": "Custom CRM web application built for the Sun4kTV operations team to manage customer relationships, active streaming subscriptions, and credit renewals from one authenticated workspace.",
+      "highlights": [
+        "Role-gated workspace authentication protecting customer and subscription records.",
+        "Centralized operational workflow for subscriber tracking, plan status, and credit renewals.",
+        "Clean split-screen dark workspace interface designed for fast daily team operations."
+      ],
+      "tags": "CRM Software · Subscriptions & Credits · Auth Workspace · Full Stack"
+    }
+  ],
   "expertise": [
     {
       "title": "Backend Development",

@@ -6,7 +6,7 @@ import {Liquid} from 'liquidjs';
 const root = resolve(import.meta.dirname, '..');
 const liquid = new Liquid();
 liquid.registerFilter('relative_url', value => value);
-const types = {'.html':'text/html', '.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.jpeg':'image/jpeg', '.png':'image/png', '.ttf':'font/ttf'};
+const types = {'.html':'text/html', '.json':'application/json', '.js':'text/javascript', '.css':'text/css', '.jpeg':'image/jpeg', '.png':'image/png', '.ttf':'font/ttf', '.pdf':'application/pdf'};
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);

@@ -54,7 +54,7 @@ const star = document.querySelector('[aria-label="Add to favorites"]');
 function setStar(value) { star.setAttribute('aria-pressed', String(value)); star.querySelector('i').className = value ? 'fa-solid fa-star' : 'fa-regular fa-star'; }
 try { setStar(localStorage.getItem('portfolio-starred') === 'true'); } catch { setStar(false); }
 star.addEventListener('click', () => { const value = star.getAttribute('aria-pressed') !== 'true'; setStar(value); try { localStorage.setItem('portfolio-starred', String(value)); } catch {} notify(value ? 'Portfolio starred on this device.' : 'Removed from starred.'); });
-document.querySelectorAll('#projects-section button').forEach(button => { button.disabled = true; button.title = 'Placeholder project — add your project URL to enable'; button.classList.add('opacity-50', 'cursor-not-allowed'); });
+document.querySelectorAll('#projects-section [data-placeholder-project] button').forEach(button => { button.disabled = true; button.title = 'Placeholder project — add your project URL to enable'; button.classList.add('opacity-50', 'cursor-not-allowed'); });
 const form = document.querySelector('#contact-form');
 const input = document.querySelector('#chat-input');
 const help = document.querySelector('#contact-help');
@@ -111,6 +111,160 @@ finderWindow.addEventListener('click', event => {
 function openFinder() {
   finderWindow.querySelector('#finder-local-time').textContent = new Intl.DateTimeFormat('en-IN', {timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date()).toUpperCase() + ' IST';
   if (!finderWindow.open) finderWindow.showModal();
+}
+
+// Interactive Preview.app dialog for inspecting project screenshots and live embeds.
+const previewDialog = document.createElement('dialog');
+previewDialog.className = 'finder-window project-preview-dialog';
+previewDialog.setAttribute('aria-labelledby', 'preview-dialog-title');
+previewDialog.innerHTML = `
+  <header class="finder-titlebar">
+    <button class="finder-close" type="button" aria-label="Close Preview">×</button>
+    <span id="preview-dialog-title">Preview.app</span>
+    <span aria-hidden="true">▧</span>
+  </header>
+  <div class="preview-toolbar">
+    <span id="preview-dialog-url" class="preview-address"></span>
+    <div class="preview-mode-group" role="tablist" aria-label="Preview mode">
+      <button type="button" class="preview-mode-btn is-active" data-mode="screenshot" role="tab" aria-selected="true">Screenshot</button>
+      <button type="button" class="preview-mode-btn" data-mode="live" role="tab" aria-selected="false">Live Embed</button>
+    </div>
+    <a id="preview-dialog-open" class="editor-button preview-open-link" target="_blank" rel="noopener noreferrer">Open Site ↗</a>
+  </div>
+  <div class="preview-dialog-body">
+    <div id="preview-stage" class="preview-stage"></div>
+    <div class="preview-meta-block">
+      <div id="preview-meta-badges" class="project-card-meta"></div>
+      <p id="preview-dialog-summary" class="preview-summary"></p>
+      <ul id="preview-dialog-highlights" class="preview-highlights"></ul>
+      <p id="preview-dialog-tags" class="preview-tags"></p>
+    </div>
+  </div>
+  <footer class="finder-status">
+    <span><span class="finder-dot" aria-hidden="true"></span> <span id="preview-status-text">Preview ready</span></span>
+    <span>PROOF_OF_WORK.DAT</span>
+  </footer>`;
+document.body.append(previewDialog);
+let activePreviewProject = null;
+function renderPreviewStage(mode) {
+  const stage = previewDialog.querySelector('#preview-stage');
+  const statusText = previewDialog.querySelector('#preview-status-text');
+  stage.replaceChildren();
+  previewDialog.querySelectorAll('.preview-mode-btn').forEach(btn => {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  if (!activePreviewProject) return;
+  if (mode === 'live' && activePreviewProject.url) {
+    const note = document.createElement('p');
+    note.className = 'preview-embed-note';
+    note.textContent = `Loading live site (${activePreviewProject.displayUrl || activePreviewProject.url}). If a host blocks iframe embedding, switch to Screenshot or click Open Site.`;
+    const frame = document.createElement('iframe');
+    frame.className = 'preview-live-iframe';
+    frame.src = activePreviewProject.url;
+    frame.title = `${activePreviewProject.title} live website preview`;
+    frame.loading = 'lazy';
+    frame.referrerPolicy = 'no-referrer-when-downgrade';
+    stage.append(note, frame);
+    statusText.textContent = 'Live embed requested';
+    return;
+  }
+  if (activePreviewProject.imageUrl) {
+    const img = document.createElement('img');
+    img.className = 'preview-stage-img';
+    img.src = activePreviewProject.imageUrl;
+    img.alt = `${activePreviewProject.title} website preview`;
+    stage.append(img);
+    statusText.textContent = 'Visual preview loaded';
+  }
+}
+previewDialog.querySelectorAll('.preview-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => renderPreviewStage(btn.dataset.mode));
+});
+previewDialog.querySelector('.finder-close').addEventListener('click', () => previewDialog.close());
+previewDialog.addEventListener('close', () => {
+  previewDialog.querySelector('#preview-stage').replaceChildren();
+  activePreviewProject = null;
+});
+previewDialog.addEventListener('click', event => {
+  const rect = previewDialog.getBoundingClientRect();
+  if (event.target === previewDialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) previewDialog.close();
+});
+window.openProjectPreview = project => {
+  activePreviewProject = project;
+  previewDialog.querySelector('#preview-dialog-title').textContent = `Preview.app — ${project.title}`;
+  previewDialog.querySelector('#preview-dialog-url').textContent = project.url || project.displayUrl || '';
+  const openLink = previewDialog.querySelector('#preview-dialog-open');
+  if (project.url && /^https?:\/\//i.test(project.url)) {
+    openLink.href = project.url;
+    openLink.hidden = false;
+  } else openLink.hidden = true;
+  const liveBtn = previewDialog.querySelector('[data-mode="live"]');
+  liveBtn.hidden = !(project.url && /^https?:\/\//i.test(project.url));
+  const badges = previewDialog.querySelector('#preview-meta-badges');
+  badges.replaceChildren();
+  if (project.category) {
+    const b = document.createElement('span'); b.className = 'project-category-pill'; b.textContent = project.category; badges.append(b);
+  }
+  if (project.role) {
+    const r = document.createElement('span'); r.className = 'project-role-pill'; r.textContent = project.role; badges.append(r);
+  }
+  previewDialog.querySelector('#preview-dialog-summary').textContent = project.preview || '';
+  const list = previewDialog.querySelector('#preview-dialog-highlights');
+  list.replaceChildren();
+  (project.highlights || []).forEach(item => {
+    const li = document.createElement('li'); li.textContent = item; list.append(li);
+  });
+  list.hidden = !(project.highlights && project.highlights.length);
+  const tags = previewDialog.querySelector('#preview-dialog-tags');
+  tags.textContent = project.tags || '';
+  tags.hidden = !project.tags;
+  renderPreviewStage(project.imageUrl ? 'screenshot' : 'live');
+  if (!previewDialog.open) previewDialog.showModal();
+};
+
+// Embedded Resume.app PDF viewer opened from the home page Resume button.
+const resumeButton = document.querySelector('#resume-button');
+if (resumeButton) {
+  const resumeUrl = resumeButton.dataset.resumeUrl || '/assets/Aaquib-Tanweer-Resume.pdf';
+  const resumeDialog = document.createElement('dialog');
+  resumeDialog.className = 'finder-window project-preview-dialog resume-dialog';
+  resumeDialog.setAttribute('aria-labelledby', 'resume-dialog-title');
+  resumeDialog.innerHTML = `
+    <header class="finder-titlebar">
+      <button class="finder-close" type="button" aria-label="Close Resume">×</button>
+      <span id="resume-dialog-title">Resume.app — Aaquib Tanweer</span>
+      <span aria-hidden="true">▧</span>
+    </header>
+    <div class="preview-toolbar">
+      <span class="preview-address">Aaquib-Tanweer-Resume.pdf · 115 kb</span>
+      <a class="editor-button preview-open-link" href="${resumeUrl}" target="_blank" rel="noopener noreferrer">Open in Tab ↗</a>
+      <a class="editor-button preview-open-link project-visit-btn" href="${resumeUrl}" download="Aaquib-Tanweer-Resume.pdf">Download PDF</a>
+    </div>
+    <div class="resume-dialog-body">
+      <div class="resume-stage"></div>
+    </div>
+    <footer class="finder-status">
+      <span><span class="finder-dot" aria-hidden="true"></span> Resume PDF ready</span>
+      <span>RESUME.PDF</span>
+    </footer>`;
+  document.body.append(resumeDialog);
+  const resumeStage = resumeDialog.querySelector('.resume-stage');
+  resumeDialog.querySelector('.finder-close').addEventListener('click', () => resumeDialog.close());
+  resumeDialog.addEventListener('close', () => resumeStage.replaceChildren());
+  resumeDialog.addEventListener('click', event => {
+    const rect = resumeDialog.getBoundingClientRect();
+    if (event.target === resumeDialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) resumeDialog.close();
+  });
+  resumeButton.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.className = 'resume-pdf-frame';
+    frame.src = `${resumeUrl}#view=FitH`;
+    frame.title = 'Aaquib Tanweer Resume PDF';
+    resumeStage.replaceChildren(frame);
+    if (!resumeDialog.open) resumeDialog.showModal();
+  });
 }
 document.querySelectorAll('[data-purpose="desktop-shortcuts"] > div').forEach((icon, index) => {
   icon.setAttribute('role', 'button'); icon.tabIndex = 0;

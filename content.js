@@ -6,6 +6,7 @@ function contentElement(tag, text, className) {
   return el;
 }
 let contentRequest = 0;
+let lastContentSignature = '';
 async function loadPortfolio() {
   const request = ++contentRequest;
   try {
@@ -15,6 +16,9 @@ async function loadPortfolio() {
     if (!response.ok) throw new Error('Content unavailable');
     const content = await response.json();
     if (request !== contentRequest) return;
+    const signature = JSON.stringify(content);
+    if (signature === lastContentSignature) return;
+    lastContentSignature = signature;
     for (const field of ['bio', 'headline', 'skills', 'education']) document.querySelector(`#portfolio-${field}`).textContent = content[field];
     if (Array.isArray(content.expertise)) {
       const container = document.querySelector('#profile-expertise');
@@ -45,20 +49,68 @@ async function loadPortfolio() {
     const projects = document.querySelector('#project-list');
     projects.replaceChildren();
     if (!content.projects.length) projects.append(contentElement('p', 'No projects yet. New experiments will appear here.', 'empty-state'));
+    const contentBaseUrl = new URL(document.body.dataset.contentUrl, location.href);
     content.projects.forEach(project => {
-      const card = contentElement('div', undefined, 'content-card');
-      const heading = contentElement('h3');
-      if (project.url && /^https?:\/\//i.test(project.url)) {
+      const hasUrl = Boolean(project.url && /^https?:\/\//i.test(project.url));
+      const imageUrl = project.image ? (/^https?:\/\//i.test(project.image) ? project.image : new URL(project.image.replace(/^\//, ''), contentBaseUrl).href) : '';
+      const resolvedProject = {...project, imageUrl};
+      const card = contentElement('article', undefined, 'content-card project-card');
+      const heading = contentElement('h3', undefined, 'project-card-title');
+      if (hasUrl) {
         const titleLink = contentElement('a', project.title, 'underline decoration-dotted underline-offset-4 hover:decoration-solid');
         titleLink.href = project.url; titleLink.target = '_blank'; titleLink.rel = 'noopener noreferrer';
         heading.append(titleLink);
       } else heading.textContent = project.title;
-      card.append(heading, contentElement('p', project.preview));
-      if (project.tags) card.append(contentElement('small', project.tags, 'font-mono'));
-      if (project.url && /^https?:\/\//i.test(project.url)) {
-        const link = contentElement('a', 'View Project ↗', 'editor-button');
-        link.href = project.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; card.append(link);
-      } else card.append(contentElement('small', 'Placeholder · Project link not added yet', 'font-mono'));
+      card.append(heading);
+      if (imageUrl) {
+        const frame = contentElement('div', undefined, 'project-preview-frame');
+        const chrome = contentElement('div', undefined, 'project-preview-chrome');
+        const dots = contentElement('div', undefined, 'project-chrome-dots');
+        dots.setAttribute('aria-hidden', 'true');
+        dots.append(contentElement('span'), contentElement('span'), contentElement('span'));
+        chrome.append(dots, contentElement('span', project.displayUrl || project.url || project.title, 'project-chrome-url'));
+        if (project.category) chrome.append(contentElement('span', project.category, 'project-chrome-badge'));
+        const shotBtn = contentElement('button', undefined, 'project-preview-shot');
+        shotBtn.type = 'button';
+        shotBtn.setAttribute('aria-label', `Open preview for ${project.title}`);
+        const img = contentElement('img');
+        img.src = imageUrl;
+        img.alt = `${project.title} website preview`;
+        img.width = 1024;
+        img.height = 640;
+        img.loading = 'eager';
+        img.decoding = 'async';
+        const overlay = contentElement('span', 'Expand Preview', 'project-preview-overlay');
+        shotBtn.append(img, overlay);
+        shotBtn.onclick = () => { if (typeof window.openProjectPreview === 'function') window.openProjectPreview(resolvedProject); };
+        frame.append(chrome, shotBtn);
+        card.append(frame);
+      }
+      const details = contentElement('div', undefined, 'project-card-body');
+      if (project.role || project.category) {
+        const meta = contentElement('div', undefined, 'project-card-meta');
+        if (project.role) meta.append(contentElement('span', project.role, 'project-role-pill'));
+        if (!imageUrl && project.category) meta.append(contentElement('span', project.category, 'project-category-pill'));
+        details.append(meta);
+      }
+      details.append(contentElement('p', project.preview));
+      if (project.tags) details.append(contentElement('small', project.tags, 'font-mono'));
+      const actions = contentElement('div', undefined, 'project-actions');
+      if (imageUrl || hasUrl) {
+        const previewBtn = contentElement('button', 'Preview', 'editor-button project-preview-btn');
+        previewBtn.type = 'button';
+        previewBtn.onclick = () => { if (typeof window.openProjectPreview === 'function') window.openProjectPreview(resolvedProject); };
+        actions.append(previewBtn);
+      }
+      if (hasUrl) {
+        const link = contentElement('a', 'Visit Site ↗', 'editor-button project-visit-btn');
+        link.href = project.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        actions.append(link);
+      } else {
+        actions.append(contentElement('small', 'Placeholder · Project link not added yet', 'font-mono'));
+      }
+      details.append(actions);
+      card.append(details);
       projects.append(card);
     });
   } catch {
