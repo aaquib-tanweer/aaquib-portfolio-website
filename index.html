@@ -214,7 +214,7 @@ layout: null
 <li class="">
 <a class="flex items-center justify-between px-2 py-1 rounded border border-transparent hover:border-os-border hover:bg-os-paper" href="#projects-section">
 <span class="truncate"># projects</span>
-<span id="sidebar-project-count" class="px-1.5 py-0.2 bg-os-border text-white text-[10px] rounded-full">4</span>
+<span id="sidebar-project-count" class="px-1.5 py-0.2 bg-os-border text-white text-[10px] rounded-full">{{ site.data.portfolio.projects.size }}</span>
 </a>
 </li>
 
@@ -310,10 +310,10 @@ layout: null
 </div>
 <!-- Message Badge / File Metadata -->
 <div class="flex items-center gap-2 text-xs font-mono">
-<span class="hidden sm:inline px-2 py-0.5 border border-os-border bg-os-panel rounded">25,39 kb</span>
-<span class="px-2 py-0.5 border border-os-border bg-os-paper rounded shadow-hard-sm font-bold">
-<i class="fa-regular fa-floppy-disk mr-1"></i> BIO.DAT
-                </span>
+<span class="hidden sm:inline px-2 py-0.5 border border-os-border bg-os-panel rounded">115 kb</span>
+<button id="resume-button" type="button" data-resume-url="{{ '/assets/Aaquib-Tanweer-Resume.pdf' | relative_url }}" class="px-2 py-0.5 border border-os-border bg-os-paper rounded shadow-hard-sm font-bold hover:bg-black hover:text-white transition-colors retro-btn cursor-pointer" aria-label="Open embedded Resume PDF">
+<i class="fa-regular fa-file-lines mr-1" aria-hidden="true"></i> Resume
+                </button>
 </div>
 </div>
 <!-- Profile hero, matched to the supplied split-layout reference. -->
@@ -388,7 +388,12 @@ layout: null
 </div>
 </article>
 <article class="space-y-3 pt-4 border-t-2 border-os-border/30" id="projects-section">
-<div class="flex items-center justify-between"><h2 class="font-bold text-base">Featured Projects <span id="project-count"></span></h2></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <div>
+    <h2 class="font-bold text-base">Featured Projects &amp; Proof of Work <span id="project-count">[{{ site.data.portfolio.projects.size }}]</span></h2>
+    <p class="font-mono text-xs text-neutral-600">Selected client websites and software builds — inspect visual or live previews directly.</p>
+  </div>
+</div>
 <div id="project-list" class="content-grid"><p class="empty-state">Loading projects…</p></div>
 </article>
 
